@@ -112,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.json(403, {'error':'Local host required.'})
         if self.path == '/':
-            return self.send_bytes(200, (ROOT/'ui/index.html').read_text().replace('__LOCAL_TOKEN__', TOKEN).encode(), 'text/html; charset=utf-8')
+            return self.send_bytes(200, (ROOT/'ui/index.html').read_text(encoding='utf-8').replace('__LOCAL_TOKEN__', TOKEN).encode(), 'text/html; charset=utf-8')
         self.json(404, {'error':'Not found.'})
 
     def do_POST(self):
