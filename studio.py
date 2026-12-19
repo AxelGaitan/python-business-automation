@@ -47,9 +47,46 @@ def inspect(path):
         book.close()
 
 
+def edit_workbook(data, root):
+    path = unpack(data['workbook'], root)
+    inspect(path)
+    edits = data['edits']
+    if not isinstance(edits, dict) or len(edits) > 5000:
+        raise ValueError('Invalid edit batch.')
+    book = load_workbook(path, keep_links=False)
+    try:
+        ws = book['Master']
+        expected = ('Record ID', 'Employee', 'Department', 'Schedule', 'Travel', 'Notes')
+        if tuple(ws.cell(1, c).value for c in range(1, 7)) != expected:
+            raise ValueError('Invalid master schema.')
+        ids = {}
+        for row in range(2, ws.max_row+1):
+            key = ws.cell(row, 1).value
+            if key in ids:
+                raise ValueError('Duplicate ID in master.')
+            ids[key] = row
+        for key, values in edits.items():
+            if key not in ids or not isinstance(values, dict):
+                raise ValueError('Unknown record ID or invalid edit.')
+            for field, value in values.items():
+                if field not in expected[3:] or not isinstance(value, str) or len(value) > 2000:
+                    raise ValueError('Only manual text fields up to 2000 characters can be edited.')
+                cell = ws.cell(ids[key], expected.index(field)+1)
+                cell.value = value or None
+                if value:
+                    cell.data_type = 's'
+        target = root/'edited-master.xlsx'
+        book.save(target)
+        return {'workbook': pack(target)}
+    finally:
+        book.close()
+
+
 def handle(action, data):
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
+        if action == 'edit':
+            return edit_workbook(data, root)
         if action == 'demo':
             sample = root/'sample'
             demo(sample)
@@ -124,7 +161,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < n <= LIMIT:
                 return self.json(413, {'error':'Combined request exceeds 24 MB.'})
             action = self.path.removeprefix('/api/')
-            if action not in ('demo','inspect','merge'):
+            if action not in ('demo','inspect','merge','edit'):
                 return self.json(404, {'error':'Not found.'})
             self.json(200, handle(action, json.loads(self.rfile.read(n))))
         except Exception as exc:
