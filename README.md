@@ -1,4 +1,59 @@
-# Python Business Automation | Sales reconciliation
+# Python Business Automation
+
+Independent portfolio by Axel Gaitan. Two complementary tools for recurring Excel reporting workflows.
+
+## Workbook Studio
+
+A browser-based consolidation workspace that combines Excel snapshots, retains manual data by stable record ID, and archives records missing from a refresh.
+
+### Browser edition
+
+The static build reuses the same Python consolidation and validation functions through Pyodide (WebAssembly) in a dedicated Web Worker. No server-side workbook processing or sign-in is required. The first use downloads the pinned Python runtime and Excel libraries from public CDNs/package repositories; workbook payloads are processed in browser memory.
+
+**Public demo status:** not yet deployed. Browser CI must pass before release.
+
+To build and preview the site as a developer:
+
+```sh
+python build_web.py
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open http://127.0.0.1:8000. A visitor to the deployed static site will not need Python or these commands.
+
+1. Select **Load sample data** (seven fictional Excel workbooks).
+2. Continue to mapping; review the three required source fields.
+3. Consolidate. The sample contains 14 sheets and 42 unique records.
+4. Search, filter or sort the first 50 preview records. Edit Schedule, Travel and Notes.
+5. Select **Refresh using this master** to demonstrate ID-based retention without downloading a file, or download the real .xlsx output.
+
+The full export contains Master, Archived and Summary sheets. The browser preview and interactive editing are limited to the first 50 records; the full file is consolidated and exported. Inputs must use trusted .xlsx files, stable unique IDs and supported schemas. No real customer data is included.
+
+### Local edition
+
+```sh
+python -m pip install openpyxl==3.1.5
+python studio.py
+```
+
+Open http://127.0.0.1:8765. The local server is intentionally restricted to loopback.
+
+### Verification
+
+```sh
+python -m unittest -v test_excel_consolidator test_studio
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python test_browser_studio.py
+```
+
+GitHub Actions runs the native test suite on Linux, Windows and macOS and a real Chromium browser regression. Release status is determined by the actual CI results, not by the existence of the tests.
+
+See [Workbook Studio case study](docs/workbook-studio-case-study.md) and [consolidator design](docs/excel-workbook-consolidator.md).
+
+---
+
+## Sales reconciliation
 
 I built this portfolio demo to answer a common reporting question. If three branches send Excel exports with overlapping orders, which sales should count? The program produces a clean order ledger, a branch breakdown and a review queue. Everything runs locally.
 
