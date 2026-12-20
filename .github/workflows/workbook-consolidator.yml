@@ -1,15 +1,5 @@
-name: Workbook consolidation tests
-on:
-  push:
-    paths:
-      - 'excel_consolidator.py'
-      - 'test_excel_consolidator.py'
-      - '.github/workflows/workbook-consolidator.yml'
-  pull_request:
-    paths:
-      - 'excel_consolidator.py'
-      - 'test_excel_consolidator.py'
-      - '.github/workflows/workbook-consolidator.yml'
+name: Workbook Studio validation
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
@@ -25,4 +15,26 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install openpyxl==3.1.5
-      - run: python -m unittest -v test_excel_consolidator
+      - run: python -m unittest -v test_excel_consolidator test_studio
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install openpyxl==3.1.5 playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python test_browser_studio.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workbook-studio-web
+          path: |
+            web-desktop.png
+            web-mobile.png
+      - run: python build_web.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workbook-studio-static-site
+          path: dist/
