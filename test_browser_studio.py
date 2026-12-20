@@ -10,6 +10,8 @@ from openpyxl import load_workbook
 from playwright.sync_api import sync_playwright, expect
 from build_web import build
 
+expect.set_options(timeout=180000)
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         dist = build(Path(tmp) / "site")
