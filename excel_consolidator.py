@@ -131,7 +131,13 @@ def consolidate(folder, config, output, previous=None):
             book.save(staged)
             # Exclusive creation prevents accidentally overwriting another run.
             import os
-            os.link(staged, output)
+            import sys
+            if sys.platform == "emscripten":
+                # Browser MEMFS does not support hard links; preserve exclusive creation.
+                with output.open("xb") as dest:
+                    dest.write(staged.read_bytes())
+            else:
+                os.link(staged, output)
     finally:
         book.close()
     return stats
