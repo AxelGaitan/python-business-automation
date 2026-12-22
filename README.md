@@ -10,7 +10,7 @@ A browser-based consolidation workspace that combines Excel snapshots, retains m
 
 The static build reuses the same Python consolidation and validation functions through Pyodide (WebAssembly) in a dedicated Web Worker. No server-side workbook processing or sign-in is required. The first use downloads the pinned Python runtime and Excel libraries from public CDNs/package repositories; workbook payloads are processed in browser memory.
 
-**Public demo status:** not yet deployed. Browser CI must pass before release.
+**[Live demo — Workbook Studio](https://axelgaitan.github.io/python-business-automation/)** · [Successful browser validation and deployment](https://github.com/AxelGaitan/python-business-automation/actions/runs/50880880109). First load requires network access to the pinned runtime and libraries.
 
 To build and preview the site as a developer:
 
