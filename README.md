@@ -100,3 +100,7 @@ The program stops for unexpected schemas rather than publishing a partial report
 Python, openpyxl, Decimal and ReportLab. No external service, API key or Excel installation is needed after setup. The tests cover duplicate and conflict policy, invalid amounts, reordered columns, formula safety, input and output safeguards, and end-to-end reconciliation.
 
 Axel Gaitan · Independent portfolio project
+
+## Selected work by Axel Gaitan
+
+[View the complete software portfolio: live demonstrations, source code, case studies and test evidence](https://github.com/AxelGaitan/business-analytics-dashboard/blob/main/docs/portfolio.md).
